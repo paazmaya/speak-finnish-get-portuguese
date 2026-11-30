@@ -2,3 +2,4 @@
 /models
 *.wav
 .DS_Store
+.vscode/
