@@ -79,6 +79,7 @@ pub const FINNISH_MODEL: ModelConfig = ModelConfig {
 };
 
 /// Download a single model file from HuggingFace Hub
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn download_model_file(
     api: &hf_hub::api::sync::Api,
     repo_id: &str,
@@ -100,6 +101,7 @@ fn download_model_file(
 }
 
 /// Download Qwen3-TTS model from HuggingFace Hub
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn download_qwen3_model(models_dir: &Path) -> Result<()> {
     println!("\n🔽 Downloading Qwen3-TTS model...");
     println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
@@ -131,6 +133,7 @@ pub fn download_qwen3_model(models_dir: &Path) -> Result<()> {
 }
 
 /// Download MADLAD-400 translation model from HuggingFace Hub
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn download_translation_model(models_dir: &Path) -> Result<()> {
     println!("\n🔽 Downloading MADLAD-400 translation model...");
     println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
@@ -159,4 +162,46 @@ pub fn download_translation_model(models_dir: &Path) -> Result<()> {
     println!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[test]
+    fn model_paths_are_stable() {
+        let base = Path::new("models");
+        for (model, expected) in [
+            (QWEN3_TTS_MODEL, "Qwen--Qwen3-TTS-12Hz-0.6B-CustomVoice"),
+            (TRANSLATION_MODEL, "google--madlad400-3b-mt"),
+            (FINNISH_MODEL, "Finnish-NLP--whisper-tiny-finnish"),
+        ] {
+            assert_eq!(model.subdir(), expected);
+            assert_eq!(model.path(base), base.join(expected));
+        }
+    }
+
+    #[test]
+    fn verification_accepts_complete_models() {
+        let temp = tempdir().unwrap();
+        for &file in QWEN3_TTS_MODEL.files {
+            let path = QWEN3_TTS_MODEL.path(temp.path()).join(file);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, b"x").unwrap();
+        }
+        QWEN3_TTS_MODEL.verify_files(temp.path()).unwrap();
+    }
+
+    #[test]
+    fn verification_reports_every_missing_file() {
+        let temp = tempdir().unwrap();
+        let error = TRANSLATION_MODEL
+            .verify_files(temp.path())
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("config.json"));
+        assert!(error.contains("model-q2k.gguf"));
+        assert!(error.contains("tokenizer.json"));
+    }
 }

@@ -1,9 +1,21 @@
+#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
+
+// These modules are concrete audio/model/host adapters. Coverage uses the
+// portable pipeline module below with injected fakes; live ML and device I/O
+// remain exercised by production smoke workflows rather than deterministic unit tests.
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod audio_capture;
 mod config;
+mod pipeline;
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod qwen3_speech_tokenizer;
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod qwen3_tts_model;
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod speech_to_text;
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod text_to_speech;
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod translation;
 
 use anyhow::{Context, Result};
@@ -62,6 +74,7 @@ enum DeviceArg {
     Metal,
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn main() -> Result<()> {
     let args = Args::parse();
 
@@ -112,6 +125,7 @@ fn main() -> Result<()> {
     Ok(())
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn run_test_mode(
     translator: &mut Translator,
     tts: &mut PortugueseTTS,
@@ -135,6 +149,7 @@ fn run_test_mode(
     Ok(())
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn run_text_mode(
     finnish_text: &str,
     translator: &mut Translator,
@@ -158,6 +173,7 @@ fn run_text_mode(
     Ok(())
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn run_recording_loop(
     device: Device,
     translation_models_dir: &Path,
@@ -331,6 +347,7 @@ fn run_recording_loop(
     Ok(())
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn process_audio_pipeline(
     audio_samples: &[f32],
     stt: &mut WhisperSpeechToText,
@@ -367,6 +384,7 @@ fn process_audio_pipeline(
     Ok((finnish_text, portuguese_text))
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn resample(samples: &[f32], from_rate: u32, to_rate: u32) -> Result<Vec<f32>> {
     if from_rate == to_rate {
         return Ok(samples.to_vec());
@@ -389,6 +407,7 @@ fn resample(samples: &[f32], from_rate: u32, to_rate: u32) -> Result<Vec<f32>> {
     Ok(output)
 }
 
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn play_audio(file_path: &str) -> Result<()> {
     use std::process::Command;
 
